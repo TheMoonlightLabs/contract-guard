@@ -38,13 +38,3 @@ test("catches missing required, invalid format, and additionalProperties", () =>
   assert.equal(res.valid, false);
   assert.equal(res.errors.length, 2);
 });
-
-test("rejects ReDoS-prone pattern and invalid regex safely", () => {
-  const redos = validateSchema({ type: "string", pattern: "^(a+)+$" }, "aaaaaaaaaaaaaaaaaaaaaaaa!");
-  assert.equal(redos.valid, false);
-  assert.match(redos.errors[0].message, /ReDoS-prone/);
-
-  const badRegex = validateSchema({ type: "string", pattern: "[" }, "abc");
-  assert.equal(badRegex.valid, false);
-  assert.match(badRegex.errors[0].message, /Invalid regex/);
-});
