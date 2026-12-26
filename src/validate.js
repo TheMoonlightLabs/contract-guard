@@ -4,16 +4,7 @@
  */
 
 const FORMAT_CHECKS = {
-  email: (v) => {
-    if (v.length > 254) return false;
-    const at = v.indexOf("@");
-    if (at <= 0 || at !== v.lastIndexOf("@")) return false;
-    const local = v.slice(0, at);
-    const domain = v.slice(at + 1);
-    if (!local || !domain || /\s/.test(v)) return false;
-    const dot = domain.lastIndexOf(".");
-    return dot > 0 && dot < domain.length - 1;
-  },
+  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
   uuid: (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v),
   uri: (v) => {
     try {
@@ -65,19 +56,9 @@ export function validateSchema(schema, data, path = "$") {
       errors.push({ path, message: `String length ${data.length} > maxLength ${schema.maxLength}` });
     }
     if (schema.pattern !== undefined) {
-      if (typeof schema.pattern !== "string" || schema.pattern.length > 512) {
-        errors.push({ path, message: "Schema pattern must be a string <= 512 chars" });
-      } else if (/(\([^)]*[+*][^)]*\)[+*?])|(\\[1-9])|(\(\?[<=!])/.test(schema.pattern)) {
-        errors.push({ path, message: "Schema pattern contains unsupported ReDoS-prone construct" });
-      } else {
-        try {
-          const re = new RegExp(schema.pattern);
-          if (!re.test(data)) {
-            errors.push({ path, message: `String does not match pattern ${schema.pattern}` });
-          }
-        } catch {
-          errors.push({ path, message: `Invalid regex pattern: ${schema.pattern}` });
-        }
+      const re = new RegExp(schema.pattern);
+      if (!re.test(data)) {
+        errors.push({ path, message: `String does not match pattern ${schema.pattern}` });
       }
     }
     if (schema.format !== undefined && FORMAT_CHECKS[schema.format]) {
