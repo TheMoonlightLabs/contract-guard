@@ -1,0 +1,13 @@
+{
+  "name": "contract-guard",
+  "version": "0.1.0",
+  "description": "Zero-dependency JSON Schema validator, breaking-change diff CLI, and Cloudflare Worker API",
+  "type": "module",
+  "bin": {
+    "contract-guard": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}
