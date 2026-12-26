@@ -13,7 +13,21 @@ function usage() {
 const [, , cmd, arg1, arg2] = process.argv;
 if (!cmd || !arg1 || !arg2) usage();
 
-const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+const readJson = (p) => {
+  let raw;
+  try {
+    raw = readFileSync(p, "utf8");
+  } catch (err) {
+    console.error(`Error reading file '${p}': ${err.message}`);
+    process.exit(2);
+  }
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    console.error(`Invalid JSON in '${p}': ${err.message}`);
+    process.exit(2);
+  }
+};
 
 if (cmd === "validate") {
   const result = validateSchema(readJson(arg1), readJson(arg2));
